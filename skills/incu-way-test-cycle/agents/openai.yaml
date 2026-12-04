@@ -1,0 +1,6 @@
+interface:
+  display_name: "Incu Way Test Cycle"
+  short_description: "Catalog, decide, fix and automate a feature's tests"
+  default_prompt: "Use $incu-way-test-cycle to run the full QA cycle of this feature: catalog, decisions, fixes, E2E and index."
+policy:
+  allow_implicit_invocation: true

@@ -1,6 +1,6 @@
 ---
 name: incu-way-prepare-pr
-version: 0.1.2
+version: 0.2.0
 description: The only skill in this repo that runs `git add`, `git commit`, `git push`, or `gh pr create`. Invoke ONLY when the user explicitly asks to commit, push, or open/prepare a PR (e.g. "commit this", "commit progress", "push this branch", "prepare the PR", "open the PR"). No other incu-way skill may invoke this automatically or run those git commands itself — they may only suggest it to the user.
 ---
 
@@ -29,7 +29,7 @@ git branch --show-current
 ```
 
 Derive `{slug}` the same way the flows do (branch without its `feat/` | `fix/` |
-`fix/security-` | `chore/` | `docs/` | `assess/` prefix). If
+`fix/security-` | `chore/tests-` | `chore/` | `docs/` | `assess/` prefix). If
 `.ways/state.json` exists, read it
 (do not write to it yet) to know the
 `flow`, `phase`, and which gate/document this checkpoint corresponds to. If it doesn't
@@ -110,6 +110,13 @@ same change, not a separate one) — but if more than one *unrelated* logical un
 staged/dirty (e.g. two unrelated checkpoints, or a drive-by refactor riding along with an
 unrelated feature), say so and propose splitting into separate commits rather than bundling
 them silently.
+
+**Test catalogs travel with their index.** When a `TEST-CASES.md` changed (the feature's own, or an
+older catalog marked `Modificado`/`Obsoleto` by this change), the regenerated `docs/testing/INDEX.md`
+goes **in the same commit** as the catalogs of that transition — never one without the other. If the
+index is not staged/dirty while a catalog is, or `.ways/testing.yaml` exists and
+`python3 {skills}/incu-way-test-catalog/scripts/testing_tools.py check --all` fails, say so before
+committing and suggest regenerating it with `testing_tools.py index` (this skill does not edit it).
 
 ### Gate — commit confirmation
 

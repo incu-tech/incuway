@@ -1,6 +1,6 @@
 ---
 name: specs-from-code
-version: 0.1.2
+version: 0.2.0
 description: Extract what existing code actually does, straight from the source, into development-grade functional specs. Works on any component (service, web app, worker, function, CLI or library; any stack, polyglot included). The code is the source of truth and docs are only cross-checked. Produces a schema-validated inventory of entry points and dependencies, a capability map, and one signed behavioral SPEC.md + contract + closed-question QUESTIONS.md per capability, with a coverage matrix proving every entry point is accounted for. Use it whenever someone wants to know, recover or document what a codebase does from the outside (endpoints, webhooks, queues, cron jobs, CLIs, business rules, exact errors, side effects), especially for undocumented or legacy systems, before a migration, rewrite, black-box test suite, onboarding or ticket refinement, or to resume or refresh specs under docs/specs/. Also triggers on Spanish requests such as "extraer la funcionalidad del código", "qué hace este servicio", "documentar el sistema legacy", "relevar la funcionalidad", "specs funcionales" or "baseline funcional antes de migrar", even when the skill is not named. Not for writing specs of features that do not exist yet.
 ---
 

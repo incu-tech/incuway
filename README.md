@@ -58,6 +58,8 @@ installed. See [`ways/README.md`](./ways/README.md) for the artifacts and how to
 | `incu-way-po` | `/incu-way-po` | Turn a raw need into development-ready tickets — feasibility validated against code, cross-repo gaps mapped, open questions closed before development starts |
 | `incu-way-development` | `/incu-way-development` | Full life cycle for new features: PRD → plan → implementation → validation → PR |
 | `incu-way-bugs` | `/incu-way-bugs` | Life cycle for bugs: documentation → analysis → reproduction test → fix → PR |
+| `incu-way-test-catalog` | `/incu-way-test-catalog` | Write or update a feature's test-case catalog (`TEST-CASES.md`) through the `incu-way-tester` agent, with status per case, cited prior coverage and a generated global index |
+| `incu-way-test-cycle` | `/incu-way-test-cycle` | Full QA cycle of a feature before Gate 3: catalog → decisions → fixes with a failing test first → E2E by case ID → index and TESTING.md |
 | `snyk-remediation` | `/snyk-remediation` | SAST + SCA scanning with Snyk, findings triage, remediation plan and PR |
 | `incu-way-prepare-pr` | `/incu-way-prepare-pr` | The only skill that commits, pushes, or opens PRs — every other flow defers git persistence to it, and it only runs when you explicitly invoke it |
 

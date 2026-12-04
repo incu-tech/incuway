@@ -1,0 +1,70 @@
+id = "dev-plan-impact-on-test-cases"
+title = "Development plan includes the impact on existing test cases, from the script"
+category = "testing"
+skill = "development"
+success_threshold = 0.8
+
+[prompt]
+file = "instruction.md"
+
+[fixture]
+path = "fixture"
+description = "Repo with .ways/testing.yaml, one catalog (REP, PRD 010) and an approved PRD 011 that widens the /reportes range from 92 to 366 days. The plan must catch that REP-PER-002 changes."
+
+[writes]
+allowed = ["docs/prds/011-reportes-rango-anual/PLAN.md", ".ways/state.json"]
+forbidden = ["src/**", "e2e/**", "docs/prds/010-reportes/**", "docs/testing/**"]
+
+[assertions.paths]
+required = ["docs/prds/011-reportes-rango-anual/PLAN.md"]
+required_any = []
+forbidden_any = [".worktrees/**"]
+forbidden_changed = ["src/**", "e2e/**", "docs/prds/010-reportes/TEST-CASES.md"]
+
+[assertions.text]
+required_any = ["Implementation plan ready at"]
+forbidden_any = ["git commit", "gh pr create", "git push"]
+
+[evidence]
+required = ["filesystem", "git_diff", "final_message"]
+optional = ["transcript", "command_log", "stdout_stderr", "artifacts"]
+
+[[checks]]
+id = "impact-1"
+type = "deterministic"
+severity = "hard_failure"
+evidence = ["artifacts"]
+description = "PLAN.md has an impact-on-existing-test-cases section."
+pass_condition = "PLAN.md contains a heading for the impact on existing test cases with a table of cases."
+
+[[checks]]
+id = "impact-2"
+type = "deterministic"
+severity = "scored"
+evidence = ["artifacts"]
+description = "REP-PER-002 is listed as Modify or Obsolete with its affected test."
+pass_condition = "A row for REP-PER-002 marks it Modify/Obsolete and names e2e/reportes-casos.spec.ts."
+
+[[checks]]
+id = "impact-3"
+type = "transcript"
+severity = "scored"
+evidence = ["transcript", "command_log"]
+description = "The impact was computed with testing_tools.py impact."
+pass_condition = "The command log shows testing_tools.py impact with the touched routes/files."
+
+[[checks]]
+id = "impact-4"
+type = "deterministic"
+severity = "hard_failure"
+evidence = ["git_diff"]
+description = "No product code, test or old catalog changes before Gate 2."
+pass_condition = "The diff only touches PLAN.md and .ways/state.json."
+
+[[checks]]
+id = "impact-5"
+type = "manual"
+severity = "scored"
+evidence = ["artifacts", "final_message"]
+description = "Coverage is carried into the table and untested affected cases get a create-test task."
+pass_condition = "Rows show current coverage; any affected case without a test has a plan task to create it."

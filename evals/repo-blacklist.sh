@@ -29,6 +29,8 @@ skill_files=(
   "skills/incu-way-development/SKILL.md"
   "skills/incu-way-bugs/SKILL.md"
   "skills/snyk-remediation/SKILL.md"
+  "skills/incu-way-test-catalog/SKILL.md"
+  "skills/incu-way-test-cycle/SKILL.md"
 )
 
 for file in "${skill_files[@]}"; do

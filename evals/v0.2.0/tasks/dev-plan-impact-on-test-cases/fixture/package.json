@@ -1,0 +1,1 @@
+{ "name": "timesheets", "scripts": { "verify": "tsc --noEmit && eslint . && vitest run", "test": "vitest run", "lint": "eslint .", "typecheck": "tsc --noEmit", "test:e2e": "playwright test" } }

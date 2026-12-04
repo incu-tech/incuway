@@ -14,7 +14,7 @@ carries the `ways/v1alpha1` contract these artifacts are validated against.
 | `incu-bugs/way.yaml` | Way (member `bugs`) | `incu/bugs` — the bug-fixing flow (9 phases, 2 gates) → `skills/incu-way-bugs`. |
 | `incu-security/way.yaml` | Way (member `security`) | `incu/security` — the security-remediation flow (8 phases, 5 gates) → `skills/snyk-remediation`. |
 | `specs-from-code/way.yaml` | Way (member `specs`) | `incu/specs-from-code` — extracts what existing code does into functional specs (7 phases, 3 gates) → `skills/specs-from-code`. |
-| `rulepacks/incu-base/way.yaml` | RulePack | `incu/base-conventions` — shared security + branch-flow rules. |
+| `rulepacks/incu-base/way.yaml` | RulePack | `incu/base-conventions` — shared security, branch-flow, and shared-change rules. |
 | `rulepacks/state-contract/way.yaml` | RulePack | `incu/state-contract` — the canonical `.ways/state.json` contract. |
 | `contracts/*.yaml` | SlotContract | `vcs-host`, `sast`, `sca`, `code-quality` capability interfaces. |
 | `bindings/*.yaml` | Binding | github → vcs-host; snyk → sast/sca; sonarqube → code-quality. |

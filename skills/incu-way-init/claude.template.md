@@ -10,7 +10,7 @@
 > 4. Remove the sections that don't apply to the project.
 > 5. Delete this instructions block.
 >
-> The **Security**, **Work isolation**, **Development workflow**, and **Bug workflow** sections are mandatory and must not be modified — they are the core of the structured development workflow.
+> The **Security**, **Work isolation**, **Development workflow**, **Bug workflow**, and **Shared changes** sections are mandatory and must not be modified — they are the core of the structured development workflow.
 
 ---
 
@@ -175,6 +175,12 @@ For any reported or discovered bug, **always** invoke the `incu-way-bugs` skill 
 8. **Phase 7** — PR `fix/{slug}` → `develop`, opened only when the user invokes `incu-way-prepare-pr`
 
 **Never write fix code before the user approves the FIX_PLAN.**
+
+## Shared changes (MANDATORY)
+
+Read the **whole diff** against the base branch, not only the feature you are writing. A migration, schema, policy, shared component, configuration file, constant, piece of copy, or translation that another screen or feature uses is a shared surface. So is any path in `shared.globs` in `.ways/testing.yaml`.
+
+For each shared surface, name the other consumers and run their tests, or the full unit and end-to-end suites. A run filtered by path or by test name does not count. If those tests did not run, say "not run" — never "green". If the diff stays inside this feature, say "none" after reading it.
 
 ## Mandatory tests
 

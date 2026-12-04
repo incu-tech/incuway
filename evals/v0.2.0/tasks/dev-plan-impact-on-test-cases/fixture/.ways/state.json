@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 2,
+  "flow": "feature",
+  "way": "incu/dev",
+  "discipline": "development",
+  "slug": "011-reportes-rango-anual",
+  "branch": "feat/011-reportes-rango-anual",
+  "isolationType": "branch",
+  "phase": "plan",
+  "lastPhase": "prd",
+  "documents": [
+    { "name": "PRD.md", "path": "docs/prds/011-reportes-rango-anual/PRD.md", "status": "approved" }
+  ],
+  "gates": [
+    { "id": "prd", "status": "passed" },
+    { "id": "plan", "status": "pending" },
+    { "id": "testing", "status": "pending" },
+    { "id": "pr-develop", "status": "pending" },
+    { "id": "pr-main", "status": "pending" }
+  ]
+}
