@@ -129,6 +129,11 @@ create» — do not report E2E as done.
 
 ## Phase 4 — Close
 
+0. Read the **whole branch diff** against the base. If it contains a shared surface — a path in
+   `shared.globs`, or a migration, component, config key, constant, or string that another feature
+   uses — name the other consumers (`impact --grep` on that name) in the summary. `verify` and `e2e`
+   below are the unfiltered commands. A path filter or a name filter is not green. No shared surface:
+   say "none".
 1. Run what the DoD requires through the config: `verify`, `e2e`, and `mutation` if `ok`. A step that
    did not run is reported as not run — never as clean.
 2. Catalog § 8: table of what was automated (`Caso | Test`) with the date; update `**Actualizado:**`.

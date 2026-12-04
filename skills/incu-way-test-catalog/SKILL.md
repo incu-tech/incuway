@@ -95,7 +95,10 @@ git worktree add .worktrees/chore-tests-{slug} -b chore/tests-{slug} origin/deve
 3. Locate the screen's route and code (`code.screens`, `code.business_logic`, `code.contracts`) with a
    couple of searches. Do not read it all — the agent does that.
 4. Run `impact --routes {routes}` to see which existing catalogs already cover these routes. They are
-   the agent's context (and, if the feature changes their behavior, the plan's impact section).
+   the agent's context (and, if the feature changes their behavior, the plan's impact section). A
+   shared surface that does not share the route (a migration, a component, a config key, a constant,
+   copy) is classified by the calling flow from the whole diff; it reaches those catalogs through
+   `impact --grep "{name}"`.
 5. Choose the **ID prefix** (2–5 letters, e.g. `REP` for Reports) and confirm it is free with
    `next-id {PFX}-ACC` (it fails if another catalog owns the prefix).
 6. If a `TEST-CASES.md` already exists in the folder, the agent **updates** it (keeps IDs, § 5

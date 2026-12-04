@@ -2,8 +2,8 @@ apiVersion: ways/v1alpha1
 kind: RulePack
 metadata:
   name: incu/base-conventions
-  version: 1.1.0
-  description: Incu's baseline conventions (security-by-default, branch flow, global config) shared across Incu ways.
+  version: 1.2.0
+  description: Incu's baseline conventions (security-by-default, branch flow, global config, shared changes) shared across Incu ways.
   publisher: incu
 spec:
   knowledge:
@@ -19,3 +19,7 @@ spec:
       description: "~/.ways/config.yaml schema: repo blacklist and linkedRepos."
       applicability: { mode: always }
       file: rules/global-config.md
+    - id: shared-change
+      description: A shared surface in the diff (migration, component, config, constant, copy) requires the other consumers' tests, unfiltered.
+      applicability: { mode: always }
+      file: rules/shared-change.md

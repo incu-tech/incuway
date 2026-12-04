@@ -56,7 +56,7 @@ See `README.md` for the full project context.
     specs-from-code/
     rulepacks/
       state-contract/              # Canonical .ways/state.json contract, placed as an always-on rule on `ways add`
-      incu-base/                   # Baseline conventions (security, branch-flow)
+      incu-base/                   # Baseline conventions (security, branch-flow, shared-change)
   docs/
     validation/                    # Eval summaries for shipped skill releases
   evals/
@@ -164,10 +164,10 @@ Builds a small, focused STRIDE threat model for the current work or new code —
 Turns a raw need, idea, or client request into **development-ready tickets** before any development flow starts. Phase 0 surveys the affected repositories (multi-repo aware — e.g. a product spanning web + API + workers) and runs a feasibility pass traceable to code: what the system supports today, what is possible, what is not without larger work, and which cross-repo contracts change. Flow: intake + feasibility survey → scope and ticket split (gate 1) → branch/worktree (`po/{slug}`) → one `docs/requirements/{slug}/TICKET.md` per ticket → **Definition of Ready** review (gate 2 — no ticket leaves with unresolved open questions unless explicitly deferred) → hand-off (optional Jira sync, **only on explicit user request**) → PR (gate 3). `incu-way-development` / `incu-way-bugs` consume the TICKET.md in their Phase 0, so discovery verifies instead of re-deriving. Analytical flow — no `state.json`.
 
 ### `incu-way-development`
-Full life cycle for new features. Explicit gates at each phase prevent Claude from writing code before the user approves the PRD and the plan. Flow: orientation → branch or worktree choice → PRD (gate 1) → PLAN with a mandatory **impact on existing test cases** section from `testing_tools.py impact` (gate 2) → implementation (updates the affected catalogs: status, Gherkin, history, tests; regenerates the index) → validation + scans + `incu-way-test-cycle` when the feature has UI (gate 3) → PR feat→develop (gate 4) → PR develop→main (gate 5).
+Full life cycle for new features. Explicit gates at each phase prevent Claude from writing code before the user approves the PRD and the plan. Flow: orientation → branch or worktree choice → PRD (gate 1) → PLAN with a mandatory **impact on existing test cases** section from `testing_tools.py impact`, plus the **shared surfaces** found in the whole diff (gate 2) → implementation (updates the affected catalogs: status, Gherkin, history, tests; regenerates the index) → validation + scans + `incu-way-test-cycle` when the feature has UI; a shared surface (migration, component, config, constant, copy) requires the full unfiltered suites (gate 3) → PR feat→develop (gate 4) → PR develop→main (gate 5).
 
 ### `incu-way-bugs`
-Life cycle for reported or discovered bugs. The only critical gate is the FIX_PLAN before writing any fix code. Flow: orientation → branch or worktree choice → BUG.md → ANALYSIS.md (looks up existing test cases and prior evidence with `testing_tools.py`) → reproduction test (that fails, reusing the case ID when one exists) → FIX_PLAN with the impact on existing test cases and where the regression case goes (gate) → fix + regression case `Origen: bug` in the owning catalog, affected cases marked, index regenerated → validation + scans → PR.
+Life cycle for reported or discovered bugs. The only critical gate is the FIX_PLAN before writing any fix code. Flow: orientation → branch or worktree choice → BUG.md → ANALYSIS.md (looks up existing test cases and prior evidence with `testing_tools.py`) → reproduction test (that fails, reusing the case ID when one exists) → FIX_PLAN with the impact on existing test cases, the shared surfaces in the whole diff, and where the regression case goes (gate) → fix + regression case `Origen: bug` in the owning catalog, affected cases marked, index regenerated → validation + scans (full unfiltered suites when the diff has a shared surface) → PR.
 
 ### `snyk-remediation`
 Complete process for scanning and remediating SAST + SCA vulnerabilities. Flow: scan → findings table (gate 1: user chooses scope) → branch or worktree choice → FINDINGS.md → PLAN.md (gate 2) → fix per finding → re-scan → RESOLUTION.md (gate 3) → PR fix→develop (gate 4) → PR develop→main (gate 5). Drives the `incu/security` member way (`ways/incu-security/way.yaml`), which is the `way` value its `state.json` records.
@@ -185,7 +185,7 @@ The full QA cycle of a feature, run in Phase 4 of `incu-way-development` before 
 The only skill that runs `git add`, `git commit`, `git push`, or `gh pr create`. Every other skill only writes files and *suggests* invoking this one at checkpoints and before opening a PR — none of them call it automatically or run those git commands themselves. It only runs when the **user** explicitly asks for it (by name, or "commit this", "push this", "prepare the PR"). Operates on whatever the caller's current item is (reads `.ways/state.json` if present) but keeps no state file of its own.
 
 ### `skills/incu-way-init/claude.template.md`
-Template for the `CLAUDE.md` of new projects, bundled inside `incu-way-init` so it travels with `ways add`. It contains the mandatory sections (Security, Work isolation, Development workflow, Bug workflow) already filled in with the universal rules, plus sections with `[TODO: ...]` to customize per project.
+Template for the `CLAUDE.md` of new projects, bundled inside `incu-way-init` so it travels with `ways add`. It contains the mandatory sections (Security, Work isolation, Development workflow, Bug workflow, Shared changes) already filled in with the universal rules, plus sections with `[TODO: ...]` to customize per project.
 
 ## SKILL.md conventions
 
@@ -194,7 +194,8 @@ Template for the `CLAUDE.md` of new projects, bundled inside `incu-way-init` so 
 - **Isolation first:** every skill that produces files asks whether to use a branch in the current checkout or a separate worktree before writing any doc or code.
 - **No auto-commits:** no skill runs `git add`, `git commit`, `git push`, or `gh pr create` itself. `incu-way-prepare-pr` is the only skill that touches git persistence, and only when the user explicitly invokes it; every other skill may only suggest invoking it.
 - **Security scans in all validation:** the three scans (Snyk SAST, Snyk SCA, SonarQube) appear in the validation checklist of `incu-way-development` and `incu-way-bugs`.
-- **No project specifics inside a skill:** paths, commands, ports and layers of a particular repo go in that repo's config (`.ways/testing.yaml` for testing), never in a SKILL.md. Mechanical work (indexes, validation, lookups) goes in a bundled script the skill calls, not in agent improvisation.
+- **No project specifics inside a skill:** paths, commands, ports and layers of a particular repo go in that repo's config (`.ways/testing.yaml` for testing, including `shared.globs`), never in a SKILL.md. Mechanical work (indexes, validation, lookups) goes in a bundled script the skill calls, not in agent improvisation.
+- **Shared changes:** the always-on `shared-change` rule (`ways/rulepacks/incu-base/rules/shared-change.md`) requires reading the whole diff. A migration, shared component, config, constant, or translation that another feature uses is not validated by the new feature's tests alone. A filtered run is not green.
 - **Uniform branch flow:** `feat/{slug}` or `fix/{slug}` → `develop` → `main`, always via PR, never a direct merge.
 - **Language:** all docs in this repo (SKILL.md, claude.template.md, CLAUDE.md, READMEs) are written in English.
 

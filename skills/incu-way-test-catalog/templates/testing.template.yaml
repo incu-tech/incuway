@@ -76,6 +76,14 @@ code:
   business_logic: "[TODO: where rules and authorization live — fixes go here]"
   contracts: "[TODO: e.g. lib/contracts]"
 
+# Paths shared across features. A diff that touches one is a shared surface: the skills name the
+# other consumers and run the full unit and e2e commands, with no path filter and no name filter.
+# Globs are relative to the repo root. An empty list does not turn the check off — a file imported
+# by two screens, or a migration, config key, constant, or translation used elsewhere, is still shared.
+shared:
+  globs: []
+  # examples: ["db/migrations/**", "components/ui/**", "config/**", "locales/**"]
+
 catalog:
   language: es            # language of the catalog: es (Dado/Cuando/Entonces) | en (Given/When/Then)
   areas_extra: []         # project-specific areas on top of the standard ones

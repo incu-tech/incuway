@@ -13,7 +13,7 @@ kind: Way
 metadata:
   name: incu/bugs
   displayName: Incu Bug Fixing
-  version: 1.4.0
+  version: 1.4.1
   description: Incu's bug-fixing flow — document → analyze → reproduce → fix-plan gate → fix → scans → PR.
   discipline: development
   publisher: incu

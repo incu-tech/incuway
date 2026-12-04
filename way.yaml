@@ -23,7 +23,7 @@ kind: WayFamily
 metadata:
   name: incu/incu-way
   displayName: Incuway
-  version: 2.2.0
+  version: 2.2.1
   description: The incuway family — the gated feature, bug, security and specs flows as member ways, plus the shared onboarding, docs, refinement and assessment skills, the state contract, and the baseline conventions, installed as one.
   discipline: development
   publisher: incu
@@ -95,6 +95,10 @@ spec:
       description: Uniform PR-only branch flow.
       applicability: { mode: always }
       file: ways/rulepacks/incu-base/rules/branch-flow.md
+    - id: shared-change
+      description: Whole-diff check for shared surfaces (migration, component, config, constant, copy). A filtered test run is not validation.
+      applicability: { mode: always }
+      file: ways/rulepacks/incu-base/rules/shared-change.md
 
   requires:
     cli:

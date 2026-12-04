@@ -198,8 +198,8 @@ travels with the skill on `ways add`) to the repo root as `CLAUDE.md` and **fill
   greenfield.
 - **Useful commands** — read them from the manifest's scripts (`package.json` `scripts`,
   `Makefile`, `pom.xml`, etc.). Do **not** invent commands that don't exist.
-- Keep the mandatory **Security**, **Worktree**, **Development workflow**, and **Bug
-  workflow** sections exactly as the template defines them.
+- Keep the mandatory **Security**, **Worktree**, **Development workflow**, **Bug
+  workflow**, and **Shared changes** sections exactly as the template defines them.
 
 Anything you cannot derive, leave as an explicit `[TODO: ...]` and list it at Gate 2 —
 do not fabricate.
@@ -292,7 +292,10 @@ installed skills): `{skills}/incu-way-test-catalog/templates/testing.template.ya
    `mutation`, `coverage`, `script`) from `package.json` / `Makefile` / `pyproject` / `go.mod`, marks
    the rest `pendiente`, and finds the DoD anchor. It never invents a command.
 3. **Create `.ways/testing.yaml` from the template** with what was detected (paths under `docs.*`,
-   `e2e.*`, `code.*`, `catalog.language` from the repo's documentation language).
+   `e2e.*`, `code.*`, `catalog.language` from the repo's documentation language). Fill `shared.globs`
+   with directories more than one feature imports, or that change a shape other features already use
+   (migrations, schema, shared UI, configuration, constants, copy, translations). Confirm that list
+   with the person. An empty list is allowed: the skills still classify the whole diff.
 4. **Ask the person role by role**, explaining what each role is for (the comments in the template):
    confirm the detected command, give another one, mark it `pendiente`, or `no aplica` with a
    `reason`. Use `AskUserQuestion`, up to 4 roles per question.
@@ -316,7 +319,8 @@ installed skills): `{skills}/incu-way-test-catalog/templates/testing.template.ya
    screenshots are attached to PRs, never versioned.
 
 **Refresh mode:** never overwrite an existing `.ways/testing.yaml`. Run `detect`, show the
-differences against the current file, and ask which ones to apply.
+differences against the current file, and ask which ones to apply. If `shared` is missing, propose
+`shared.globs` the same way and ask; do not write them in until the person accepts.
 
 ---
 

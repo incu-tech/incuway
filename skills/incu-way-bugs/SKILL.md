@@ -307,11 +307,18 @@ What will be changed and why.
 Could this fix break anything else?
 
 ## Impact on existing test cases
+Search includes `testing_tools.py impact --grep` for each shared surface.
 | Case | Catalog | Change | Reason | Current coverage | Affected test |
 |---|---|---|---|---|---|
 | REP-PER-007 | 010 | Modify | Expected the wrong limit | Sin test · sin evidencia | (create) |
 Regression case: {catalog that owns the behavior} → new ID `{next-id}` (`Origen: bug {slug}`).
 No impact: {catalogs reviewed that do not change} | No prior catalogs.
+
+## Shared surfaces in the diff
+Whole diff against the base, not only the files in the fix.
+| Surface | Why shared | Other consumers | Catalogs / tests |
+|---|---|---|---|
+None: the diff stays inside this fix.
 
 ## Rollback
 How to revert if the fix introduces a regression.
@@ -324,10 +331,26 @@ catalog covers the route, a small `docs/bugs/{slug}/TEST-CASES.md` in the bug fo
 its own prefix). The regression case is always born with a test. An affected case without a test gets
 its test in this fix, not later.
 
+### Shared surfaces in the diff (mandatory)
+
+The same rule as `incu-way-development`, and the always-on `shared-change` rule. A fix that edits a
+migration, a shared component, configuration, a constant, or copy can break a feature that is not the
+one under repair. Before the gate:
+
+1. Read the **whole diff** against the base branch. Include migrations, schema, policies,
+   configuration, constants, copy, translations, and components — not only the files named in the fix.
+2. A path is shared when it matches `shared.globs` in `.ways/testing.yaml`, or when another feature
+   imports it or reads that table, column, key, constant, or string.
+3. For each shared surface, run `testing_tools.py impact --grep "{name}"` and add the other features'
+   cases to the impact table. An affected case without a test gets its test in this fix.
+4. If `.ways/testing.yaml` has no `shared` key, still do steps 1–3 and write
+   `shared: not configured — classified from the diff`.
+5. When nothing is shared, write `None: the diff stays inside this fix.`
+
 ### Gate — Fix Plan Confirmation
 
 After writing the fix plan:
-- Include the **impact on existing test cases** table and where the regression case goes in the gate summary.
+- Include the **impact on existing test cases** table, the **shared surfaces** table (or "none"), and where the regression case goes in the gate summary.
 - Say: **"Fix plan ready at `docs/bugs/{slug}/FIX_PLAN.md`. Please review before I start coding."**
 - **Stop. Do not write any fix code until the user says OK.**
 
@@ -340,7 +363,7 @@ After the user approves the fix plan:
 ### Rules
 
 - Fix only what's described in the fix plan — no extra cleanup.
-- Run `pnpm typecheck && pnpm lint && pnpm test` at each checkpoint, then suggest invoking `incu-way-prepare-pr` to commit — do not commit yourself.
+- Run `pnpm typecheck && pnpm lint && pnpm test` at each checkpoint, then suggest invoking `incu-way-prepare-pr` to commit — do not commit yourself. If the checkpoint touches a shared surface, `pnpm test` is the full suite: do not pass a path or a name filter. The reproduction test from Phase 3 is the one run that stays filtered, and only to prove that case.
 - The reproduction test from Phase 3 must be green after the fix.
 - No regressions in existing tests.
 - **Close the catalog loop** (when `.ways/testing.yaml` exists), as approved in the fix plan:
@@ -374,6 +397,8 @@ Checklist before opening the PR:
 - [ ] `pnpm lint` exits 0
 - [ ] `pnpm build` succeeds
 - [ ] No regressions in existing tests
+- [ ] Whole diff reviewed for shared surfaces; the list (or "none") is in `ANALYSIS.md`
+- [ ] For each shared surface, the full `unit` and `e2e` commands ran with no path filter and no name filter (`testing_tools.py commands` when `.ways/testing.yaml` exists; otherwise the repo's full suites). Consumers and the commands that ran are in `ANALYSIS.md`. A filtered run is not green. The reproduction test may still be run alone, and that run is not the validation.
 - [ ] BUG.md status updated to `Fixed`
 - [ ] Regression case in the owning catalog (or the bug's own `TEST-CASES.md`), its test fails without the fix and passes with it
 - [ ] `testing_tools.py check --all` clean and the index regenerated (when `.ways/testing.yaml` exists)
@@ -461,5 +486,6 @@ docs/bugs/{bug-slug}/
 - Do not assume the expected behavior, root cause, or correct fix without evidence from docs, analysis, tests, or user clarification.
 - Do not turn an incomplete bug report into a confident fix plan — surface missing details first.
 - Do not skip `pnpm typecheck && pnpm lint && pnpm test` before declaring done.
+- Do not treat a filtered test run as validation when the diff has a shared surface. Read the whole diff first.
 - Never merge directly — always via PR.
 - Never touch `develop` or `main` directly — use the isolation mode the user selected.

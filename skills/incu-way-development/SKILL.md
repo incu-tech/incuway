@@ -276,11 +276,17 @@ Isolation mode: current checkout branch | separate worktree
 - Test cycle: yes (feature has UI / risky rules) | no (why)
 
 ## Impact on existing test cases
-Search: `testing_tools.py impact` by routes {…}, files {…} and FR {…}.
+Search: `testing_tools.py impact` by routes {…}, files {…}, FR {…}, and `--grep` for each shared surface.
 | Case | Catalog | Change | Reason | Current coverage | Affected test |
 |---|---|---|---|---|---|
 | REP-PER-007 | 010 | Modify | FR 3 widens the range | e2e/reportes-casos.spec.ts › REP-PER-007 | e2e/reportes-casos.spec.ts › REP-PER-007 |
 No impact: {catalogs reviewed that do not change}.
+
+## Shared surfaces in the diff
+Whole diff against the base, not only this feature's folder.
+| Surface | Why shared | Other consumers | Catalogs / tests |
+|---|---|---|---|
+None: the diff stays inside this feature.
 
 ## Rollback notes
 How to revert if something goes wrong.
@@ -309,11 +315,31 @@ plan, so the person approves it at Gate 2 — not by accident during implementat
 5. If `.ways/testing.yaml` does not exist, write `Testing config missing — impact not computed` in the
    section and suggest running `incu-way-init` to create it; do not improvise the search.
 
+### Shared surfaces in the diff (mandatory)
+
+Searching impact by this feature's routes and files misses a migration, a shared component, a config
+key, a constant, or a translation that other features already use. A component that looks right on
+the new screen can break an older one. Do this in the same plan, before Gate 2. The always-on
+`shared-change` rule states the same obligation for work that does not go through this skill.
+
+1. Read the **whole diff** against the base branch (`git diff origin/develop...`, or the repo's
+   default). Include migrations, schema, policies, configuration, constants, copy, translations, and
+   components — not only the feature folder.
+2. A path is shared when it matches `shared.globs` in `.ways/testing.yaml`, or when a search shows
+   another feature imports it or reads that table, column, key, constant, or string. A file only this
+   feature uses is not shared.
+3. For each shared surface, run `testing_tools.py impact --grep "{name}"` (the table, component, key,
+   or string) and add every other feature's case to the impact table, even when its route was not
+   edited. Decide Modify, Obsolete, or leave it out, the same way as above.
+4. If `.ways/testing.yaml` has no `shared` key, still do steps 1–3 and write
+   `shared: not configured — classified from the diff`.
+5. When nothing is shared, write `None: the diff stays inside this feature.`
+
 ### Gate 2 — Plan review
 
 After writing the plan:
 - Do not treat unstated assumptions as approved requirements. If key acceptance criteria are still ambiguous, fix the PRD first.
-- Include the **impact on existing test cases** table in the gate summary (or "no prior catalogs"): the person approves it together with the plan.
+- Include the **impact on existing test cases** table and the **shared surfaces** table (or "none") in the gate summary: the person approves them together with the plan.
 - Say: **"Implementation plan ready at `docs/prds/{slug}/PLAN.md`. Please review before I start coding."**
 - **Stop. Do not proceed until the user says OK.**
 
@@ -330,7 +356,7 @@ Continue in the isolation mode selected before Phase 1. Do not create a second b
 ### Rules during implementation
 
 - Follow CLAUDE.md conventions strictly (naming, server-first, no `any`, etc.).
-- Work in logical checkpoints (schema, API, UI, tests). At each checkpoint, run `pnpm typecheck && pnpm lint && pnpm test`, then tell the user the checkpoint is ready and suggest invoking `incu-way-prepare-pr` to commit it — do not run `git add`/`git commit` yourself.
+- Work in logical checkpoints (schema, API, UI, tests). At each checkpoint, run `pnpm typecheck && pnpm lint && pnpm test`, then tell the user the checkpoint is ready and suggest invoking `incu-way-prepare-pr` to commit it — do not run `git add`/`git commit` yourself. If the checkpoint touches a shared surface, `pnpm test` is the full suite: do not pass a path or a name filter.
 - All PRD functional requirements must map to at least one test.
 - **Update the affected catalogs** (one step per catalog). For each row approved in the plan's impact
   section, in the old catalog: set the status (`Modificado por {ticket} (dd/mm/aaaa)` or `Obsoleto por
@@ -363,6 +389,8 @@ feat({slug}): {short description}
 - [ ] `pnpm lint` exits 0.
 - [ ] `pnpm build` succeeds.
 - [ ] No regressions in existing tests.
+- [ ] Whole diff reviewed for shared surfaces; the list (or "none") is in `TESTING.md`.
+- [ ] For each shared surface, the full `unit` and `e2e` commands ran with no path filter and no name filter (`testing_tools.py commands` when `.ways/testing.yaml` exists; otherwise the repo's full suites). Consumers and the commands that ran are in `TESTING.md`. A filtered run is not green.
 - [ ] Open questions from the PRD are resolved (or documented as deferred).
 - [ ] PRD status updated to `In Progress → Done` (or `Ready for Review`).
 - [ ] Snyk code scan clean (no new issues).
@@ -483,7 +511,7 @@ Once opened, share the PR URL with the user. **Stop. Do not merge until the user
 | Gate | Trigger | What to say | Block until |
 |------|---------|-------------|-------------|
 | 1 | PRD written | "PRD draft ready at `docs/prds/{slug}/PRD.md`. Please review." | User says OK |
-| 2 | Plan written (with the impact on existing test cases) | "Implementation plan ready at `docs/prds/{slug}/PLAN.md`. Please review." | User says OK |
+| 2 | Plan written (with the impact on existing test cases and the shared surfaces in the diff) | "Implementation plan ready at `docs/prds/{slug}/PLAN.md`. Please review." | User says OK |
 | 3 | Security scans clean + validation passes | "Implementation complete. Testing guide at `docs/prds/{slug}/TESTING.md`. Please test." | User feedback |
 | 4 | User validated | Suggest `incu-way-prepare-pr` for PR feat→develop; share URL once user runs it | User approves PR |
 | 5 | PR 1 merged | Suggest `incu-way-prepare-pr` for PR develop→main; share URL once user runs it | User approves PR |
@@ -514,3 +542,4 @@ docs/testing/
 - Do not draft the PRD if the request is still ambiguous enough that client expectations, constraints, or likely affected areas are unclear.
 - Do not invent requirements not in the PRD — if something is unclear, add it to Open Questions and surface it at Gate 1.
 - Do not skip `pnpm typecheck && pnpm lint && pnpm test` before declaring implementation done.
+- Do not treat a filtered test run as validation when the diff has a shared surface. Read the whole diff first.

@@ -13,7 +13,7 @@ kind: Way
 metadata:
   name: incu/dev
   displayName: Incu Development
-  version: 1.4.0
+  version: 1.4.1
   description: Incu's gated feature-development flow (discovery → PRD → plan → build → scans → PRs).
   discipline: development
   publisher: incu
