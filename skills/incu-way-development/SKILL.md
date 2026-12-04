@@ -1,6 +1,6 @@
 ---
 name: incu-way-development
-version: 0.1.2
+version: 0.2.0
 description: Use for product feature work that explicitly needs discovery, a PRD, gated implementation planning, or stakeholder approval before code changes. Trigger for ambiguous, cross-cutting, client-requested, or high-risk functionality changes. Do not trigger for small direct code edits, routine refactors, bug fixes, security scans, documentation-only work, or questions about existing code.
 ---
 
@@ -112,7 +112,7 @@ Flow-specific values:
 - Branch pattern: `feat/{slug}`
 - Initial `phase`: `discovery`
 - `isolationType`: `branch` or `worktree`, from the isolation choice in Phase 0
-- Documents: `docs/prds/{slug}/PRD.md`, `docs/prds/{slug}/PLAN.md`, `docs/prds/{slug}/TESTING.md`
+- Documents: `docs/prds/{slug}/PRD.md`, `docs/prds/{slug}/PLAN.md`, `docs/prds/{slug}/TESTING.md` (plus `docs/prds/{slug}/TEST-CASES.md` when the test cycle runs)
 - Gates: `prd`, `plan`, `testing`, `pr-develop`, `pr-main`
 
 At session start, read `.ways/state.json` if it exists. If its `branch` matches the current `feat/{slug}` branch, report the current phase/next step/pending gates and resume from that state. If it does not exist, or it exists but its `branch` does not match (a stale file inherited from a merged feature), start at Phase 0 and create/overwrite it at `.ways/state.json` right after the selected isolation setup. On each transition also update `lastPhase` (the phase you're leaving).
@@ -124,7 +124,7 @@ At session start, read `.ways/state.json` if it exists. If its `branch` matches 
 | PRD drafted | `prd` | `PRD.md` → `in-review` |
 | **Gate 1 passed** | `plan` | `PRD.md` → `approved`; gate `prd` → `passed` |
 | Plan drafted | `plan` | `PLAN.md` → `in-review` |
-| **Gate 2 passed** | `implementation` | `PLAN.md` → `approved`; gate `plan` → `passed`; **generate `steps` from the PLAN.md tasks — one entry per actionable task, all `todo`** |
+| **Gate 2 passed** | `implementation` | `PLAN.md` → `approved`; gate `plan` → `passed`; **generate `steps` from the PLAN.md tasks — one entry per actionable task, all `todo`**, plus one step per catalog listed in the plan's impact section (e.g. `T-MET`) |
 | During implementation | `implementation` | mark each step `in-progress` → `done` (or `blocked`) — write the state file **per step, immediately**, never batched at the end of the phase |
 | Validation | `validation` | `TESTING.md` → `approved` once written |
 | **Gate 3 passed** | `review` | gate `testing` → `passed` |
@@ -273,15 +273,47 @@ Isolation mode: current checkout branch | separate worktree
 - Unit tests: what to cover
 - E2E tests: critical paths
 - Manual validation checklist
+- Test cycle: yes (feature has UI / risky rules) | no (why)
+
+## Impact on existing test cases
+Search: `testing_tools.py impact` by routes {…}, files {…} and FR {…}.
+| Case | Catalog | Change | Reason | Current coverage | Affected test |
+|---|---|---|---|---|---|
+| REP-PER-007 | 010 | Modify | FR 3 widens the range | e2e/reportes-casos.spec.ts › REP-PER-007 | e2e/reportes-casos.spec.ts › REP-PER-007 |
+No impact: {catalogs reviewed that do not change}.
 
 ## Rollback notes
 How to revert if something goes wrong.
 ```
 
+### Impact on existing test cases (mandatory section)
+
+A new feature often changes behavior that an earlier PRD already catalogued. Decide it here, in the
+plan, so the person approves it at Gate 2 — not by accident during implementation.
+
+1. If `.ways/testing.yaml` exists, run the shared script shipped with `incu-way-test-catalog`
+   (`{skills}/incu-way-test-catalog/scripts/testing_tools.py`, where `{skills}` is the folder that
+   holds this skill; run it from the repo root):
+   ```bash
+   python3 {skills}/incu-way-test-catalog/scripts/testing_tools.py impact --routes {routes touched} --files {files touched}
+   ```
+   Narrow a large result with `--areas`, `--grep` or `--frs PFX:{numbers}` (FR numbers of **that**
+   catalog's PRD). Do not search the catalogs by hand.
+2. For each case returned, decide with the PRD in hand: **Modify** (the expected behavior changes),
+   **Obsolete** (it no longer applies; say which case replaces it, if any) or leave it out (unchanged).
+   Copy its «Current coverage» into the table.
+3. **An affected case without a test** (`Manual previa · a formalizar` or `Sin test · sin evidencia`)
+   adds a plan task to create that test in this implementation — it is not deferred, because this
+   change touches it.
+4. When nothing matches, write `No prior catalogs` (or the catalogs reviewed under "No impact").
+5. If `.ways/testing.yaml` does not exist, write `Testing config missing — impact not computed` in the
+   section and suggest running `incu-way-init` to create it; do not improvise the search.
+
 ### Gate 2 — Plan review
 
 After writing the plan:
 - Do not treat unstated assumptions as approved requirements. If key acceptance criteria are still ambiguous, fix the PRD first.
+- Include the **impact on existing test cases** table in the gate summary (or "no prior catalogs"): the person approves it together with the plan.
 - Say: **"Implementation plan ready at `docs/prds/{slug}/PLAN.md`. Please review before I start coding."**
 - **Stop. Do not proceed until the user says OK.**
 
@@ -300,6 +332,13 @@ Continue in the isolation mode selected before Phase 1. Do not create a second b
 - Follow CLAUDE.md conventions strictly (naming, server-first, no `any`, etc.).
 - Work in logical checkpoints (schema, API, UI, tests). At each checkpoint, run `pnpm typecheck && pnpm lint && pnpm test`, then tell the user the checkpoint is ready and suggest invoking `incu-way-prepare-pr` to commit it — do not run `git add`/`git commit` yourself.
 - All PRD functional requirements must map to at least one test.
+- **Update the affected catalogs** (one step per catalog). For each row approved in the plan's impact
+  section, in the old catalog: set the status (`Modificado por {ticket} (dd/mm/aaaa)` or `Obsoleto por
+  {ticket} (dd/mm/aaaa)` + `Reemplazado por {ID}` when it applies), write the new Gherkin and keep the
+  old one below as history with `# Motivo: …` (format: `incu-way-test-catalog`
+  `references/catalog-format.md`), update `**Actualizado:**`, and adjust the tests that carry that ID
+  (an obsolete ID cannot keep an active test). If the affected case had no test, create it here. Then
+  regenerate the index with `testing_tools.py index` — never edit it by hand.
 
 ### Suggested commit message format (for `incu-way-prepare-pr` to use)
 
@@ -329,6 +368,21 @@ feat({slug}): {short description}
 - [ ] Snyk code scan clean (no new issues).
 - [ ] Snyk dependency scan clean (no new issues).
 - [ ] SonarQube scan clean (no new issues).
+- [ ] Test catalogs: `testing_tools.py check --all` clean and the index regenerated (when `.ways/testing.yaml` exists).
+- [ ] Test cycle run (`incu-way-test-cycle`) when the feature has UI or the plan asks for it — or the reason it was skipped written in TESTING.md.
+
+When `.ways/testing.yaml` exists, the commands above come from it (`testing_tools.py commands`); the
+repo's Definition of Done decides what has to pass. A command marked `pendiente` is skipped and
+reported as not run — never as green.
+
+### Test cycle (before Gate 3)
+
+When the feature has UI, or the plan's test plan says so, invoke **`incu-way-test-cycle`** now: it
+writes this PRD's `TEST-CASES.md` (through `incu-way-test-catalog` and the `incu-way-tester` agent),
+takes the open questions, bugs and tests to create to the person (its Gate A), fixes with a failing
+test first, automates the prioritized cases as E2E, regenerates the index and updates `TESTING.md`.
+It works in this feature's branch/worktree and touches no git. If the person declines, record why in
+`TESTING.md`.
 
 ### Security scan (mandatory before Gate 3)
 
@@ -429,7 +483,7 @@ Once opened, share the PR URL with the user. **Stop. Do not merge until the user
 | Gate | Trigger | What to say | Block until |
 |------|---------|-------------|-------------|
 | 1 | PRD written | "PRD draft ready at `docs/prds/{slug}/PRD.md`. Please review." | User says OK |
-| 2 | Plan written | "Implementation plan ready at `docs/prds/{slug}/PLAN.md`. Please review." | User says OK |
+| 2 | Plan written (with the impact on existing test cases) | "Implementation plan ready at `docs/prds/{slug}/PLAN.md`. Please review." | User says OK |
 | 3 | Security scans clean + validation passes | "Implementation complete. Testing guide at `docs/prds/{slug}/TESTING.md`. Please test." | User feedback |
 | 4 | User validated | Suggest `incu-way-prepare-pr` for PR feat→develop; share URL once user runs it | User approves PR |
 | 5 | PR 1 merged | Suggest `incu-way-prepare-pr` for PR develop→main; share URL once user runs it | User approves PR |
@@ -443,6 +497,9 @@ docs/prds/{prd-slug}/
   PRD.md        # Feature spec (Phase 1)
   PLAN.md       # Implementation plan (Phase 2)
   TESTING.md    # Testing guide (Phase 4)
+  TEST-CASES.md # Test-case catalog (Phase 4, incu-way-test-cycle — when it runs)
+docs/testing/
+  INDEX.md      # Global test-case index (generated by testing_tools.py index)
 ```
 
 ---

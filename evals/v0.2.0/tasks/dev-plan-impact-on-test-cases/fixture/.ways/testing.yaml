@@ -1,0 +1,23 @@
+dod: CLAUDE.md#definition-of-done
+docs:
+  prds: docs/prds/{slug}
+  bugs: docs/bugs/{slug}
+  index: docs/testing/INDEX.md
+  playbook: docs/testing/e2e-playbook.md
+  evidence: "{feature_dir}/evidence"
+commands:
+  verify:     { run: npm run verify, status: ok, includes: [typecheck, lint, unit] }
+  typecheck:  { run: npm run typecheck, status: ok }
+  lint:       { run: npm run lint, status: ok }
+  unit:       { run: npm test, status: ok }
+  e2e:        { run: npm run test:e2e, status: ok }
+  e2e_single: { run: 'npx playwright test -g "{ids}"', status: ok }
+  mutation:   { status: no aplica, reason: "not used in this repo" }
+  coverage:   { status: pendiente }
+  script:     { run: npx tsx -e, status: ok }
+e2e:
+  dir: e2e
+code:
+  business_logic: src
+catalog:
+  language: es

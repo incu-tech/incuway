@@ -1,6 +1,6 @@
 ---
 name: incu-way-bugs
-version: 0.1.2
+version: 0.2.0
 description: Use for bug, regression, broken behavior, or production issue reports that need expected behavior, reproduction evidence, root cause analysis, or a fix plan before code changes. Trigger when the report is incomplete, high-impact, user-facing, or likely tied to recent changes. Do not trigger for new feature work, security scan remediation, documentation-only requests, or tiny direct fixes where the user explicitly asks to patch now.
 ---
 
@@ -104,7 +104,7 @@ Flow-specific values:
 - Branch pattern: `fix/{slug}`
 - Initial `phase`: `discovery`
 - `isolationType`: `branch` or `worktree`, from the isolation choice in Phase 0
-- Documents: `docs/bugs/{slug}/BUG.md`, `docs/bugs/{slug}/ANALYSIS.md`, `docs/bugs/{slug}/FIX_PLAN.md`
+- Documents: `docs/bugs/{slug}/BUG.md`, `docs/bugs/{slug}/ANALYSIS.md`, `docs/bugs/{slug}/FIX_PLAN.md` (plus `docs/bugs/{slug}/TEST-CASES.md` only when no PRD catalog owns the behavior)
 - Gates: `fix-plan`, `pr`
 
 At session start, read `.ways/state.json` if it exists. If its `branch` matches the current `fix/{slug}` branch, report the current phase/next step/pending gates and resume from that state. If it does not exist, or it exists but its `branch` does not match (a stale file inherited from a merged item), start at Phase 0 and create/overwrite it at `.ways/state.json` right after the selected isolation setup. On each transition also update `lastPhase` (the phase you're leaving).
@@ -117,7 +117,7 @@ At session start, read `.ways/state.json` if it exists. If its `branch` matches 
 | ANALYSIS.md written | `analysis` | `ANALYSIS.md` → `approved` |
 | Reproduction test added (failing) | `reproduction` | — |
 | FIX_PLAN.md drafted | `fix-plan` | `FIX_PLAN.md` → `in-review` |
-| **Gate passed (fix plan)** | `implementation` | `FIX_PLAN.md` → `approved`; gate `fix-plan` → `passed`; **generate `steps` from the fix plan — one entry per actionable change, all `todo`** |
+| **Gate passed (fix plan)** | `implementation` | `FIX_PLAN.md` → `approved`; gate `fix-plan` → `passed`; **generate `steps` from the fix plan — one entry per actionable change, all `todo`**, plus one step for the regression case and one per affected catalog |
 | During implementation | `implementation` | mark each step `in-progress` → `done` (or `blocked`) — write the state file **per step, immediately**, never batched at the end of the phase |
 | Validation | `validation` | — |
 | PR fix→develop opened | `pr` | gate `pr` → still `pending`; set its `url` to the PR link |
@@ -225,9 +225,35 @@ How many users/records affected. Any data integrity risk.
 
 ## Reproduction path
 How to reliably trigger the bug.
+
+## Existing test cases
+Search: `testing_tools.py impact` by routes {…} / files {…}.
+| Case | Catalog | Expected the wrong behavior? | Current coverage | Note |
+|---|---|---|---|---|
+Prior evidence (no case or no test): {citations from `testing_tools.py evidence`, or "none"}.
 ```
 
 Do not treat a suspected root cause as confirmed until the analysis and reproduction evidence support it.
+
+### Existing test cases (when `.ways/testing.yaml` exists)
+
+The project's test catalogs may already describe the broken behavior. Look it up with the shared
+script shipped with `incu-way-test-catalog` (`{skills}/incu-way-test-catalog/scripts/testing_tools.py`,
+where `{skills}` is the folder that holds this skill; run it from the repo root) — never by hand:
+
+```bash
+python3 {skills}/incu-way-test-catalog/scripts/testing_tools.py impact --routes {route} --files {files involved} --grep "{key term}"
+python3 {skills}/incu-way-test-catalog/scripts/testing_tools.py evidence --routes {route} --terms "{UI text},{function}"
+```
+
+- **A case expected the wrong behavior** (its Gherkin asserts what is now the bug): write it in the
+  table — it will be marked `Modificado por bug {slug}` in the fix.
+- **A case describes the right behavior but has no test**: note it — the reproduction test will
+  carry its ID.
+- **No case, or no test:** cite the prior evidence the `evidence` command finds and you confirmed
+  (TESTING.md › section, PR #n, bug docs). Never assume something was tested.
+- If `.ways/testing.yaml` is missing, write "Testing config missing" in the section and suggest
+  `incu-way-init`; do not improvise the search.
 
 ---
 
@@ -235,7 +261,9 @@ Do not treat a suspected root cause as confirmed until the analysis and reproduc
 
 Before writing any fix code, write a test that **fails** because of the bug:
 
-1. Write a unit or e2e test that exercises the broken behavior.
+1. Write a unit or e2e test that exercises the broken behavior. **If a catalog case already describes
+   the right behavior, put its ID at the start of the test name** (`test("REP-PER-015 · …")`); if
+   there is no case, the regression case created in Phase 5 will give it one.
 2. Run it — it must fail on the current codebase.
 3. Suggest invoking `incu-way-prepare-pr` to commit it (`test(fix-{slug}): add reproduction test for {bug description}`) — do not commit it yourself.
 
@@ -278,13 +306,28 @@ What will be changed and why.
 ## Risks / side effects
 Could this fix break anything else?
 
+## Impact on existing test cases
+| Case | Catalog | Change | Reason | Current coverage | Affected test |
+|---|---|---|---|---|---|
+| REP-PER-007 | 010 | Modify | Expected the wrong limit | Sin test · sin evidencia | (create) |
+Regression case: {catalog that owns the behavior} → new ID `{next-id}` (`Origen: bug {slug}`).
+No impact: {catalogs reviewed that do not change} | No prior catalogs.
+
 ## Rollback
 How to revert if the fix introduces a regression.
 ```
 
+**Where the regression case goes.** In the catalog of the PRD that owns the behavior, with a new ID of
+that catalog's prefix (`testing_tools.py next-id {PFX}-{AREA}`). If two or more catalogs cover the
+behavior, propose one with your reasoning and **ask the person** — it depends on the case. If no
+catalog covers the route, a small `docs/bugs/{slug}/TEST-CASES.md` in the bug folder (same format,
+its own prefix). The regression case is always born with a test. An affected case without a test gets
+its test in this fix, not later.
+
 ### Gate — Fix Plan Confirmation
 
 After writing the fix plan:
+- Include the **impact on existing test cases** table and where the regression case goes in the gate summary.
 - Say: **"Fix plan ready at `docs/bugs/{slug}/FIX_PLAN.md`. Please review before I start coding."**
 - **Stop. Do not write any fix code until the user says OK.**
 
@@ -300,6 +343,15 @@ After the user approves the fix plan:
 - Run `pnpm typecheck && pnpm lint && pnpm test` at each checkpoint, then suggest invoking `incu-way-prepare-pr` to commit — do not commit yourself.
 - The reproduction test from Phase 3 must be green after the fix.
 - No regressions in existing tests.
+- **Close the catalog loop** (when `.ways/testing.yaml` exists), as approved in the fix plan:
+  - add the **regression case** to the owning catalog: new ID, `Origen: bug {slug}` in the first
+    Gherkin line and in the «Caso» column, coverage pointing at the reproduction test (which carries
+    the ID), status `Vigente`; cite any prior manual evidence of the old behavior in the case;
+  - mark each case that expected the wrong behavior `Modificado por bug {slug} (dd/mm/aaaa)`, with the
+    corrected Gherkin and the old one kept as history (`# Motivo: …`); adjust the tests carrying its ID;
+  - update `**Actualizado:**` of each touched catalog and regenerate the index with
+    `testing_tools.py index` — never edit it by hand.
+  Format: `incu-way-test-catalog` › `references/catalog-format.md`.
 
 ### Suggested commit format (for `incu-way-prepare-pr` to use)
 
@@ -323,9 +375,16 @@ Checklist before opening the PR:
 - [ ] `pnpm build` succeeds
 - [ ] No regressions in existing tests
 - [ ] BUG.md status updated to `Fixed`
+- [ ] Regression case in the owning catalog (or the bug's own `TEST-CASES.md`), its test fails without the fix and passes with it
+- [ ] `testing_tools.py check --all` clean and the index regenerated (when `.ways/testing.yaml` exists)
 - [ ] Snyk code scan clean (no new issues)
 - [ ] Snyk dependency scan clean (no new issues)
 - [ ] SonarQube scan clean (no new issues)
+
+When `.ways/testing.yaml` exists, the commands above come from it (`testing_tools.py commands`; run the
+regression E2E alone with `commands --role e2e_single --ids "{ID}"`); the repo's Definition of Done
+decides what has to pass. A command marked `pendiente` is skipped and reported as not run — never as
+green.
 
 ### Security scans
 
@@ -380,6 +439,7 @@ docs/bugs/{bug-slug}/
   BUG.md          # Bug report (Phase 1)
   ANALYSIS.md     # Root cause analysis (Phase 2)
   FIX_PLAN.md     # Fix approach + gate (Phase 4)
+  TEST-CASES.md   # Only when no PRD catalog owns the behavior (Phase 5)
 ```
 
 ---

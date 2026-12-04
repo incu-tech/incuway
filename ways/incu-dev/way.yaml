@@ -13,7 +13,7 @@ kind: Way
 metadata:
   name: incu/dev
   displayName: Incu Development
-  version: 1.3.0
+  version: 1.4.0
   description: Incu's gated feature-development flow (discovery → PRD → plan → build → scans → PRs).
   discipline: development
   publisher: incu
@@ -99,4 +99,5 @@ spec:
       - { name: PRD.md, pathTemplate: 'docs/prds/{slug}/PRD.md', producedInPhase: prd, gate: prd, statusField: Status, required: true }
       - { name: PLAN.md, pathTemplate: 'docs/prds/{slug}/PLAN.md', producedInPhase: plan, gate: plan, statusField: Status, required: true }
       - { name: TESTING.md, pathTemplate: 'docs/prds/{slug}/TESTING.md', producedInPhase: validation, gate: testing }
+      - { name: TEST-CASES.md, pathTemplate: 'docs/prds/{slug}/TEST-CASES.md', producedInPhase: validation, gate: testing }
     state: .ways/state.json

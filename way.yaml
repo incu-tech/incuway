@@ -23,7 +23,7 @@ kind: WayFamily
 metadata:
   name: incu/incu-way
   displayName: Incuway
-  version: 2.1.0
+  version: 2.2.0
   description: The incuway family — the gated feature, bug, security and specs flows as member ways, plus the shared onboarding, docs, refinement and assessment skills, the state contract, and the baseline conventions, installed as one.
   discipline: development
   publisher: incu
@@ -65,6 +65,11 @@ spec:
     - { id: arch-assessment, path: skills/incu-way-arch-assessment, uses: [vcs-host] }
     - { id: security-validation, path: skills/incu-way-security-validation, uses: [vcs-host] }
     - { id: threat-model, path: skills/incu-way-threat-model, uses: [vcs-host] }
+    # Testing: the test-case catalog (with the incu-way-tester agent and testing_tools.py, which
+    # development and bugs also call for impact/index/check) and the full QA cycle. Both read the
+    # project's .ways/testing.yaml, which incu-way-init creates from the catalog skill's template.
+    - { id: test-catalog, path: skills/incu-way-test-catalog, uses: [vcs-host] }
+    - { id: test-cycle, path: skills/incu-way-test-cycle, uses: [vcs-host, sast, sca, code-quality] }
     # The only skill that runs git add/commit/push or `gh pr create` — every flow defers
     # persistence to it, so an install without it dead-ends at every checkpoint.
     - { id: prepare-pr, path: skills/incu-way-prepare-pr, uses: [vcs-host] }

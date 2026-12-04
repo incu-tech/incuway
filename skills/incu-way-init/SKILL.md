@@ -1,6 +1,6 @@
 ---
 name: incu-way-init
-version: 0.1.2
+version: 0.2.0
 description: Use when adopting incu-way in a repository for the first time — to bootstrap the project so the development, bug, and security flows have what they need. Detects greenfield (new, empty repo) vs brownfield (existing application — the common case), scaffolds CLAUDE.md, the docs/ tree, the branch model, and .ways/, and drives the architectural/functional documentation of the existing code. Also use to re-initialize or refresh a project that already uses incu-way.
 ---
 
@@ -98,8 +98,8 @@ Show a short summary:
 - **Will create / update:**
   - CLAUDE.md (from template, filled with the detected stack)
   - PRD.md (root) — {product vision (greenfield) | reverse-engineered overview (brownfield)}
-  - docs/ tree: prds/, bugs/, security/, architecture/
-  - .ways/ (work-item state.json lives here later)
+  - docs/ tree: prds/, bugs/, security/, architecture/, testing/
+  - .ways/ (work-item state.json lives here later) and .ways/testing.yaml (testing config)
 - **Documentation depth (brownfield):** {structural only | architecture | architecture + functional}
 - **Open questions:** {anything ambiguous about stack or product intent}
 ```
@@ -225,7 +225,9 @@ docs/
   bugs/          # incu-way-bugs writes here
   security/      # snyk-remediation writes here
   architecture/  # incu-way-docs writes here (brownfield)
+  testing/       # INDEX.md (generated) + e2e-playbook.md — see 2.5
 .ways/       # work-item state.json lands here later (add a .gitkeep)
+  testing.yaml   # testing config — see 2.5
 ```
 
 Add `.gitkeep` to the empty directories so they are committed. Do **not** create a
@@ -266,6 +268,56 @@ Tell the user the scaffold is ready and suggest invoking `incu-way-prepare-pr` t
 Suggested message: chore(incu-way-init): scaffold CLAUDE.md, docs/ tree and .ways/
 ```
 
+### 2.5 — Testing configuration (`.ways/testing.yaml` and `docs/testing/`)
+
+The testing skills (`incu-way-test-catalog`, `incu-way-test-cycle`) and the testing steps of
+`incu-way-development` / `incu-way-bugs` read everything project-specific from
+`.ways/testing.yaml`: paths, the commands they run, the E2E setup, where business logic lives, the
+catalog language. **The Definition of Done stays the source of truth for what has to pass** — the
+config only says how each part the skills execute is run, each command with a status (`ok`,
+`pendiente`, `no aplica`), because a repo may not have them.
+
+The template and the script ship with `incu-way-test-catalog` (`{skills}` = the folder holding the
+installed skills): `{skills}/incu-way-test-catalog/templates/testing.template.yaml`,
+`templates/e2e-playbook.template.md` and `scripts/testing_tools.py`.
+
+1. **Read the Definition of Done** (`CLAUDE.md`, `CONTRIBUTING.md`, …). If there is none, propose a
+   minimal one (types, lint, tests, security scans) in `CLAUDE.md` and ask the person to confirm it
+   before completing the config.
+2. **Detect the commands** — mechanical, so use the script, never guess:
+   ```bash
+   python3 {skills}/incu-way-test-catalog/scripts/testing_tools.py --root . detect
+   ```
+   It proposes a value per role (`verify`, `typecheck`, `lint`, `unit`, `e2e`, `e2e_single`,
+   `mutation`, `coverage`, `script`) from `package.json` / `Makefile` / `pyproject` / `go.mod`, marks
+   the rest `pendiente`, and finds the DoD anchor. It never invents a command.
+3. **Create `.ways/testing.yaml` from the template** with what was detected (paths under `docs.*`,
+   `e2e.*`, `code.*`, `catalog.language` from the repo's documentation language).
+4. **Ask the person role by role**, explaining what each role is for (the comments in the template):
+   confirm the detected command, give another one, mark it `pendiente`, or `no aplica` with a
+   `reason`. Use `AskUserQuestion`, up to 4 roles per question.
+5. **A command the DoD requires but the repo lacks** (e.g. no `verify` while the DoD asks for types,
+   lint and tests): propose the script that chains them (`detect` prints the suggestion). Create it
+   only if the person approves; otherwise leave the role `pendiente`.
+6. **`docs/testing/`**: create `e2e-playbook.md` from the template (sections for infrastructure, data,
+   locators, regression, evidence, for the project to fill) and generate the index — empty on a new
+   repo, listing existing `TEST-CASES.md` otherwise:
+   ```bash
+   python3 {skills}/incu-way-test-catalog/scripts/testing_tools.py index
+   python3 {skills}/incu-way-test-catalog/scripts/testing_tools.py check --all
+   ```
+   Existing catalogs in an older format (8 index columns, `—` coverage) make `check --all` fail: list
+   them at Gate 2 as a follow-up migration; do not rewrite them here.
+7. **Agent (optional, local):** the `incu-way-tester` agent ships inside the skill
+   (`{skills}/incu-way-test-catalog/agent/incu-way-tester.md`) and the skills fall back to it
+   automatically. To launch it by `subagent_type`, offer to copy it to `.claude/agents/` (local,
+   git-ignored like the rest of `.claude/`).
+8. Ensure `.gitignore` ignores the evidence folders (`docs.evidence`, e.g. `docs/prds/*/evidence/`):
+   screenshots are attached to PRs, never versioned.
+
+**Refresh mode:** never overwrite an existing `.ways/testing.yaml`. Run `detect`, show the
+differences against the current file, and ask which ones to apply.
+
 ---
 
 ## Phase 3 — Documentation of the application
@@ -302,7 +354,8 @@ the code is written through `incu-way-development`.
 After scaffolding (and documentation, when in scope):
 
 - Summarize what was created/updated and list every remaining `[TODO: ...]` in
-  `CLAUDE.md` and any open questions.
+  `CLAUDE.md` and `.ways/testing.yaml`, every command left `pendiente`, catalogs that need
+  migrating, and any open questions.
 - Say: **"Initialization complete on `chore/incu-way-init`. CLAUDE.md, PRD.md, the docs/ tree and .ways/ are in place{, plus the architecture/functional docs}. Please review before I open the PR."**
 - **Stop. Do not open the PR until the user approves.**
 
