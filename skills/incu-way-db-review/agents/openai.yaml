@@ -1,0 +1,6 @@
+interface:
+  display_name: "Incu Way DB Review"
+  short_description: "Review queries, schema and migrations"
+  default_prompt: "Use $incu-way-db-review to review the database changes on this branch."
+policy:
+  allow_implicit_invocation: true

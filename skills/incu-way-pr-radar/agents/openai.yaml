@@ -1,0 +1,6 @@
+interface:
+  display_name: "Incu Way PR Radar"
+  short_description: "Status of open PRs and loose branches across repos"
+  default_prompt: "Use $incu-way-pr-radar to review open PRs and branch hygiene across the repos in this workspace."
+policy:
+  allow_implicit_invocation: true

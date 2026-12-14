@@ -1,0 +1,6 @@
+interface:
+  display_name: "Incu Way Simplify"
+  short_description: "Simplify changed code without changing behavior"
+  default_prompt: "Use $incu-way-simplify to simplify the code changed on this branch without changing its behavior."
+policy:
+  allow_implicit_invocation: true

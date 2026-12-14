@@ -24,6 +24,16 @@ See `README.md` for the full project context.
       SKILL.md                     # Architectural assessment flow: rate quality attributes, findings, recommendations (2–3 gates)
     incu-way-security-validation/
       SKILL.md                     # Ruleset compliance review (OWASP/ASVS/CWE) control-by-control (2–3 gates)
+    incu-way-pr-radar/
+      SKILL.md                     # Read-only status radar of open PRs and loose branches across repos
+    incu-way-silent-failures/
+      SKILL.md                     # Read-only review hunting silent failures in a diff (2 gates)
+    incu-way-pr-tests/
+      SKILL.md                     # Read-only check that a branch's tests cover the behavior it changes (2 gates)
+    incu-way-simplify/
+      SKILL.md                     # Behavior-preserving simplification of the branch diff (2 gates)
+    incu-way-db-review/
+      SKILL.md                     # Read-only review of queries, schema and migrations (2 gates)
     incu-way-threat-model/
       SKILL.md                     # Small STRIDE threat model on current work or new code (2–3 gates)
     incu-way-po/
@@ -145,6 +155,21 @@ Assesses the architecture of a codebase, a module, or the current branch's diff 
 
 ### `incu-way-security-validation`
 Validates code, a module, or the current branch's diff against common security rulesets (OWASP Top 10, OWASP API Top 10, OWASP ASVS, CWE Top 25) control-by-control, marking each control pass/fail/N-A/needs-review with traceable evidence and routing the fails to the right remediation flow. **Complements `snyk-remediation`** (automated SAST/SCA) — it catches design/logic/authz issues scanners miss; it does not replace the scans. Runs standalone (`assess/secval-{slug}` branch → PR) or **embedded** (e.g. `incu-way-development` at its validation gate). Output: `docs/security/validation/{slug}/VALIDATION.md`. Assessment flow — no `state.json`.
+
+### `incu-way-pr-radar`
+Read-only sweep of open PRs and local branches across the repos of a workspace. Labels PRs (ready, needs-review, blocked-conflict, blocked-ci, stacked, stale, draft, external), finds branches whose PR is already merged or that have no PR, and repos behind their remote. Never merges, closes, retargets or deletes: each action needs an explicit per-item answer. GitHub remotes only (via `gh`). Assessment flow, no `state.json`.
+
+### `incu-way-silent-failures`
+Reviews the branch diff or a module for failures that stay hidden: swallowed errors, dangerous fallbacks, weak logging, lost propagation, async gaps, missing timeouts and rollback, misleading success. Findings carry file, line, mechanism, impact and fix, rated critical/important/minor. Reports only; fixes belong to the calling flow. Assessment flow, no `state.json`. Idea adapted from the `silent-failure-hunter` agent in affaan-m/ecc.
+
+### `incu-way-pr-tests`
+Maps the changed behavior of a branch to its tests and rates the gaps (happy path, edge cases, error paths, integrations, regression guard, test quality). Meant to run right before `incu-way-prepare-pr`. Recommends tests, does not write them. Assessment flow, no `state.json`. Idea adapted from the `pr-test-analyzer` agent in affaan-m/ecc.
+
+### `incu-way-simplify`
+Simplifies the code changed on the current branch without changing behavior: nested logic, tangled conditionals, dead code, debug leftovers, duplication. Records a green baseline first, proposes equivalent changes, applies only the confirmed ones, and reverts any change that breaks tests, lint or types. Never commits or pushes. Idea adapted from the `code-simplifier` agent in affaan-m/ecc. No `state.json`.
+
+### `incu-way-db-review`
+Read-only review of queries, schema changes and migrations, ordered by severity: security, data integrity (money and time types, constraints), query performance (indexes, N+1), migration safety, concurrency, schema hygiene. PostgreSQL is the reference dialect. Never connects to or migrates a production database. Idea adapted from the `database-reviewer` agent in affaan-m/ecc. Assessment flow, no `state.json`.
 
 ### `incu-way-threat-model`
 Builds a small, focused STRIDE threat model for the current work or new code — decomposes into assets, actors, entry points, and trust boundaries, enumerates threats with a validated Mermaid DFD, rates risk, and records mitigations + residual risk. Scaled to the change (depth follows risk). Runs standalone (`assess/threat-{slug}` branch → PR) or **embedded** (e.g. `incu-way-development` right after the PLAN, so mitigations become plan tasks). Identifies threats — implementing a mitigation is a task in the calling flow or a follow-up item. Output: `docs/security/threat-models/{slug}/THREAT-MODEL.md`. Assessment flow — no `state.json`.
