@@ -1,6 +1,6 @@
 ---
 name: incu-way-pr-tests
-version: 0.1.2
+version: 0.1.3
 description: Use to check whether the tests on the current branch really cover the behavior it changes, before opening a PR. Maps changed code to its tests, finds untested paths, error cases and integrations, flags weak assertions and flaky patterns, and rates each gap by impact. Invoke right before incu-way-prepare-pr, or from incu-way-development / incu-way-bugs at the validation phase. Read-only; it recommends tests, it does not write them.
 ---
 

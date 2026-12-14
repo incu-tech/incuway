@@ -1,6 +1,6 @@
 ---
 name: incu-way-db-review
-version: 0.1.2
+version: 0.1.3
 description: Use to review database code in the current branch or a named module - queries, schema changes, migrations, indexes, transactions and access control. Checks for unindexed filters and joins, N+1 patterns, wrong data types (money, time, ids), missing constraints and foreign-key indexes, unsafe migrations, long transactions around external calls, lock ordering, unparameterized SQL, and over-broad grants. Reports findings by severity with a concrete fix. Invoke before incu-way-prepare-pr on any change that touches SQL, an ORM, or a migration. Read-only.
 ---
 

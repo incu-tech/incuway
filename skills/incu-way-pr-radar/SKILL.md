@@ -1,6 +1,6 @@
 ---
 name: incu-way-pr-radar
-version: 0.1.2
+version: 0.1.3
 description: Use to get a status radar of open pull requests and loose branches across one or many local repos (a workspace folder with several checkouts). For each repo it lists open PRs with author, age, review decision, mergeability and CI state, flags stale or blocked ones, finds local branches whose PR is already merged (safe to delete) or that have no PR, and reports repos whose default branch is behind the remote. Read-only. Invoke when the user asks what is open, what is stuck, what needs merging, or what to clean up.
 ---
 

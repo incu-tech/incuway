@@ -1,6 +1,6 @@
 ---
 name: incu-way-simplify
-version: 0.1.2
+version: 0.1.3
 description: Use to simplify the code changed on the current branch without changing its behavior - extract deeply nested logic, replace tangled conditionals with early returns, remove dead code, unused imports, stray debug output and commented-out code, consolidate duplication, unwind single-use abstractions. Proposes a list of equivalent changes, applies only the ones the user confirms, and proves behavior is unchanged by running the tests. Invoke after the implementation is done and before incu-way-prepare-pr, or from incu-way-development at the validation phase.
 ---
 

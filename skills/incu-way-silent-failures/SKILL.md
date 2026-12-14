@@ -1,6 +1,6 @@
 ---
 name: incu-way-silent-failures
-version: 0.1.2
+version: 0.1.3
 description: Use to hunt silent failures in new or changed code - empty catch blocks, swallowed errors, fallbacks that hide real failure, lost stack traces, missing timeouts, unhandled async errors, and logs that record without surfacing. Reviews the current branch diff or a named module and reports findings by severity with a concrete fix for each. Invoke before incu-way-prepare-pr on code that touches I/O, payments, auth, queues or integrations, or from incu-way-development / incu-way-bugs during validation. Read-only.
 ---
 
