@@ -69,6 +69,8 @@ spec:
     - { id: pr-radar, path: skills/incu-way-pr-radar, uses: [vcs-host] }
     - { id: silent-failures, path: skills/incu-way-silent-failures, uses: [vcs-host] }
     - { id: pr-tests, path: skills/incu-way-pr-tests, uses: [vcs-host] }
+    - { id: simplify, path: skills/incu-way-simplify, uses: [vcs-host] }
+    - { id: db-review, path: skills/incu-way-db-review, uses: [vcs-host] }
     # The only skill that runs git add/commit/push or `gh pr create` — every flow defers
     # persistence to it, so an install without it dead-ends at every checkpoint.
     - { id: prepare-pr, path: skills/incu-way-prepare-pr, uses: [vcs-host] }

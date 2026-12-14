@@ -28,6 +28,8 @@ skill_files=(
   "skills/incu-way-pr-radar/SKILL.md"
   "skills/incu-way-silent-failures/SKILL.md"
   "skills/incu-way-pr-tests/SKILL.md"
+  "skills/incu-way-simplify/SKILL.md"
+  "skills/incu-way-db-review/SKILL.md"
   "skills/incu-way-po/SKILL.md"
   "skills/incu-way-development/SKILL.md"
   "skills/incu-way-bugs/SKILL.md"

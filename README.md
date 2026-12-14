@@ -56,6 +56,8 @@ installed. See [`ways/README.md`](./ways/README.md) for the artifacts and how to
 | `incu-way-pr-radar` | `/incu-way-pr-radar` | Read-only radar of open PRs and loose branches across the repos of a workspace: mergeability, CI, review, stale, stacked, branches safe to delete |
 | `incu-way-silent-failures` | `/incu-way-silent-failures` | Hunt swallowed errors, dangerous fallbacks and lost propagation in a branch diff, rated by severity with a fix for each |
 | `incu-way-pr-tests` | `/incu-way-pr-tests` | Check that the tests on a branch really cover the behavior it changes, before the PR; gaps rated by impact |
+| `incu-way-simplify` | `/incu-way-simplify` | Simplify the code changed on a branch without changing behavior; proposes, applies only what is confirmed, proves equivalence with the tests |
+| `incu-way-db-review` | `/incu-way-db-review` | Review queries, schema and migrations: indexes, types, constraints, unsafe migrations, transactions, grants; never touches production |
 | `incu-way-threat-model` | `/incu-way-threat-model` | Build a small STRIDE threat model for the current work or new code — DFD, threats, mitigations, residual risk |
 | `specs-from-code` | `/specs-from-code` | Extract what existing code does into functional specs (any stack): evidenced inventory, capability map, and one signed behavioral spec + contract per capability, with every entry point accounted for |
 | `incu-way-po` | `/incu-way-po` | Turn a raw need into development-ready tickets — feasibility validated against code, cross-repo gaps mapped, open questions closed before development starts |

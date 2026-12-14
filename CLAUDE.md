@@ -30,6 +30,10 @@ See `README.md` for the full project context.
       SKILL.md                     # Read-only review hunting silent failures in a diff (2 gates)
     incu-way-pr-tests/
       SKILL.md                     # Read-only check that a branch's tests cover the behavior it changes (2 gates)
+    incu-way-simplify/
+      SKILL.md                     # Behavior-preserving simplification of the branch diff (2 gates)
+    incu-way-db-review/
+      SKILL.md                     # Read-only review of queries, schema and migrations (2 gates)
     incu-way-threat-model/
       SKILL.md                     # Small STRIDE threat model on current work or new code (2–3 gates)
     incu-way-po/
@@ -160,6 +164,12 @@ Reviews the branch diff or a module for failures that stay hidden: swallowed err
 
 ### `incu-way-pr-tests`
 Maps the changed behavior of a branch to its tests and rates the gaps (happy path, edge cases, error paths, integrations, regression guard, test quality). Meant to run right before `incu-way-prepare-pr`. Recommends tests, does not write them. Assessment flow, no `state.json`. Idea adapted from the `pr-test-analyzer` agent in affaan-m/ecc.
+
+### `incu-way-simplify`
+Simplifies the code changed on the current branch without changing behavior: nested logic, tangled conditionals, dead code, debug leftovers, duplication. Records a green baseline first, proposes equivalent changes, applies only the confirmed ones, and reverts any change that breaks tests, lint or types. Never commits or pushes. Idea adapted from the `code-simplifier` agent in affaan-m/ecc. No `state.json`.
+
+### `incu-way-db-review`
+Read-only review of queries, schema changes and migrations, ordered by severity: security, data integrity (money and time types, constraints), query performance (indexes, N+1), migration safety, concurrency, schema hygiene. PostgreSQL is the reference dialect. Never connects to or migrates a production database. Idea adapted from the `database-reviewer` agent in affaan-m/ecc. Assessment flow, no `state.json`.
 
 ### `incu-way-threat-model`
 Builds a small, focused STRIDE threat model for the current work or new code — decomposes into assets, actors, entry points, and trust boundaries, enumerates threats with a validated Mermaid DFD, rates risk, and records mitigations + residual risk. Scaled to the change (depth follows risk). Runs standalone (`assess/threat-{slug}` branch → PR) or **embedded** (e.g. `incu-way-development` right after the PLAN, so mitigations become plan tasks). Identifies threats — implementing a mitigation is a task in the calling flow or a follow-up item. Output: `docs/security/threat-models/{slug}/THREAT-MODEL.md`. Assessment flow — no `state.json`.
