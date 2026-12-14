@@ -1,0 +1,6 @@
+interface:
+  display_name: "Incu Way Silent Failures"
+  short_description: "Hunt swallowed errors and hidden failures"
+  default_prompt: "Use $incu-way-silent-failures to review this branch diff for silent failures."
+policy:
+  allow_implicit_invocation: true
